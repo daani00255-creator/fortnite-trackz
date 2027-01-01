@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fortnite Trackz</title>
+    <!-- APK / PWA App-Einstellungen -->
+    <meta name="theme-color" content="#05070c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fortnite Trackz">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Cpolygon points='32,6 55,19 55,45 32,58 9,45 9,19' fill='%23060912' stroke='%2300f0ff' stroke-width='3'/%3E%3Cpath d='M36 14L20 34H31L27 50L44 28H33L36 14Z' fill='%2300f0ff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070c'/%3E%3Cpolygon points='32,6 55,19 55,45 32,58 9,45 9,19' fill='%23060912' stroke='%2300f0ff' stroke-width='3'/%3E%3Cpath d='M36 14L20 34H31L27 50L44 28H33L36 14Z' fill='%2300f0ff'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05070c;
+            color: #f8fafc;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+        }
+        /* Themes */
+        body.theme-blue {
+            --bg-main: #05070c;
+            --accent: #00f0ff;
+            --accent-2: #ff2a5f;
+            --accent-glow: rgba(0, 240, 255, 0.22);
+            --card-border: rgba(0, 240, 255, 0.26);
+            --grid-color: rgba(0, 240, 255, 0.045);
+        }
+        body.theme-gold {
+            --bg-main: #12100a;
+            --accent: #fbbf24;
+            --accent-2: #f59e0b;
+            --accent-glow: rgba(251,191,36,0.2);
+            --card-border: rgba(251,191,36,0.28);
+            --grid-color: rgba(251,191,36,0.04);
+        }
+        body.theme-green {
+            --bg-main: #07120d;
+            --accent: #00ff9d;
+            --accent-2: #10b981;
+            --accent-glow: rgba(0,255,157,0.18);
+            --card-border: rgba(0,255,157,0.25);
+            --grid-color: rgba(0,255,157,0.04);
+        }
+        body.theme-red {
+            --bg-main: #14070a;
+            --accent: #ff2a5f;
+            --accent-2: #f87171;
+            --accent-glow: rgba(255,42,95,0.22);
+            --card-border: rgba(255,42,95,0.28);
+            --grid-color: rgba(255,42,95,0.04);
+        }
+        body.theme-purple {
+            --bg-main: #0d0717;
+            --accent: #c084fc;
+            --accent-2: #a855f7;
+            --accent-glow: rgba(192,132,252,0.22);
+            --card-border: rgba(192,132,252,0.28);
+            --grid-color: rgba(192,132,252,0.04);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -10%, var(--accent-glow), transparent 70%),
+                linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+        }
+        .glass-card {
+            background: linear-gradient(160deg, rgba(11, 16, 28, 0.92), rgba(7, 10, 18, 0.88));
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 12px 35px -12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+        .accent-text { color: var(--accent); text-shadow: 0 0 16px var(--accent-glow); }
+        .accent-bg {
+            background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffffff));
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .nav-btn.active {
+            background-color: var(--accent);
+            color: #05070c;
+            font-weight: 800;
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .mode-btn.active, .time-btn.active {
+            background-color: var(--accent);
+            color: #05070c;
+            border-color: var(--accent);
+            font-weight: 900;
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+        /* Kronen-Effekt bei Siegen */
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0) rotate(-4deg); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7)); }
+            50% { transform: translateY(-4px) rotate(4deg); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 1)); }
+        }
+        @keyframes winGlow {
+            0%, 100% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.4); }
+            50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.42); border-color: rgba(251, 191, 36, 0.85); }
+        }
+        .crown-icon {
+            display: inline-block;
+            animation: crownFloat 2.4s ease-in-out infinite;
+        }
+        .wins-card {
+            animation: winGlow 3s ease-in-out infinite;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(120, 53, 15, 0.34));
+        }
+        /* Animiertes Zielkreuz bei K/D */
+        @keyframes crosshairPulse {
+            0%, 100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.7)); }
+            50% { transform: rotate(90deg) scale(1.1); filter: drop-shadow(0 0 12px rgba(0, 240, 255, 1)); }
+        }
+        .crosshair-icon {
+            display: inline-block;
+            animation: crosshairPulse 4s ease-in-out infinite;
+        }
+        /* Animierter Totenkopf bei Kills */
+        @keyframes skullBounce {
+            0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 5px rgba(255, 42, 95, 0.7)); }
+            50% { transform: translateY(-3px) scale(1.08); filter: drop-shadow(0 0 14px rgba(255, 42, 95, 1)); }
+        }
+        .skull-icon {
+            display: inline-block;
+            animation: skullBounce 2.2s ease-in-out infinite;
+        }
+        /* Animierte Trophäe bei Winrate */
+        @keyframes trophyShine {
+            0%, 100% { transform: scale(1) rotate(-5deg); filter: drop-shadow(0 0 5px rgba(0, 255, 157, 0.7)); }
+            50% { transform: scale(1.12) rotate(5deg); filter: drop-shadow(0 0 14px rgba(0, 255, 157, 1)); }
+        }
+        .trophy-icon {
+            display: inline-block;
+            animation: trophyShine 2.6s ease-in-out infinite;
+        }
+        /* Animiertes Esports-Logo im Header */
+        @keyframes logoGlowPulse {
+            0%, 100% { filter: drop-shadow(0 0 6px var(--accent-glow)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 16px var(--accent)); transform: scale(1.04); }
+        }
+        @keyframes logoBoltFlash {
+            0%, 88%, 100% { opacity: 1; }
+            92% { opacity: 0.35; }
+            96% { opacity: 1; }
+        }
+        .esports-logo-wrap {
+            animation: logoGlowPulse 3.2s ease-in-out infinite;
+        }
+        .esports-logo-bolt {
+            animation: logoBoltFlash 3.6s ease-in-out infinite;
+        }
+        /* Animierter Esports-Header-Banner */
+        @keyframes headerScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        @keyframes ringSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .esports-header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(7, 11, 20, 0.96) 0%, rgba(12, 20, 36, 0.92) 50%, rgba(7, 11, 20, 0.96) 100%);
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 40px -10px var(--accent-glow);
+        }
+        .esports-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: headerScan 3.4s linear infinite;
+            pointer-events: none;
+        }
+        .esports-logo-ring {
+            transform-origin: center;
+            animation: ringSpin 10s linear infinite;
+        }
+        /* Infinite Hero Image Zoom/Pan */
+        @keyframes infiniteHeroPan {
+            0% { transform: scale(1.02) translateX(0%); }
+            50% { transform: scale(1.1) translateX(-1.5%); }
+            100% { transform: scale(1.02) translateX(0%); }
+        }
+        .infinite-hero-img {
+            animation: infiniteHeroPan 16s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="theme-blue min-h-screen flex flex-col">
+
+    <!-- Top Navigation (Esports Banner) -->
+    <header class="esports-header sticky top-0 z-30 backdrop-blur-xl px-4 py-4">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <!-- Großes animiertes Fortnite Trackz Esports SVG-Logo -->
+                <div class="esports-logo-wrap w-14 h-14 shrink-0 flex items-center justify-center relative">
+                    <svg viewBox="0 0 64 64" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="esports-logo-ring" cx="32" cy="32" r="29" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="10 6 4 6" opacity="0.75"/>
+                        <polygon points="32,5 56,18 56,46 32,59 8,46 8,18" fill="#060912" stroke="var(--accent)" stroke-width="2.5"/>
+                        <polygon points="32,11 50,21 50,43 32,53 14,43 14,21" fill="var(--accent-glow)" opacity="0.35"/>
+                        <path class="esports-logo-bolt" d="M36 14L20 34H31L27 50L44 28H33L36 14Z" fill="var(--accent)"/>
+                    </svg>
+                </div>
+                <div class="text-center sm:text-left">
+                    <div class="flex items-center justify-center sm:justify-start gap-2">
+                        <h1 class="font-black text-2xl sm:text-3xl leading-none tracking-tight uppercase italic">Fortnite <span class="accent-text">Trackz</span></h1>
+                    </div>
+                    <p id="api-status-text" class="text-[11px] text-emerald-400 font-bold tracking-widest uppercase mt-1">● Live-API verbunden</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-1.5 flex-wrap justify-center bg-slate-950/75 p-1.5 rounded-2xl border border-slate-800/90 shadow-inner">
+                <button onclick="switchMainView('news')" id="nav-news" class="nav-btn active px-4 py-2 rounded-xl text-xs uppercase tracking-wider font-extrabold transition hover:bg-slate-800">News</button>
+                <button onclick="switchMainView('stats')" id="nav-stats" class="nav-btn px-4 py-2 rounded-xl text-xs uppercase tracking-wider font-extrabold text-slate-300 transition hover:bg-slate-800">Stats</button>
+                <button onclick="switchMainView('duel')" id="nav-duel" class="nav-btn px-4 py-2 rounded-xl text-xs uppercase tracking-wider font-extrabold text-slate-300 transition hover:bg-slate-800">Duell</button>
+                <button onclick="switchMainView('map')" id="nav-map" class="nav-btn px-4 py-2 rounded-xl text-xs uppercase tracking-wider font-extrabold text-slate-300 transition hover:bg-slate-800">BR Map</button>
+                <button onclick="openThemeModal()" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition ml-0.5">🎨 Design</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- VIEW: NEWS (STARTSEITE) -->
+        <section id="view-news" class="space-y-6">
+            <!-- Season Hero Banner mit Infinite Fortnite Bild -->
+            <div class="glass-card rounded-3xl overflow-hidden relative min-h-[280px] sm:min-h-[340px] flex flex-col justify-end border border-cyan-400/30">
+                <img id="news-hero-img"
+                     src="https://fortnite-api.com/images/map.png"
+                     onerror="this.src='https://placehold.co/1200x600/05070c/00f0ff?text=FORTNITE+BATTLE+ROYALE'"
+                     alt="Aktuelle Fortnite Season"
+                     class="infinite-hero-img absolute inset-0 w-full h-full object-cover opacity-80">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#05070c] via-[#05070c]/60 to-transparent"></div>
+                <div class="relative z-10 p-6 sm:p-8 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 backdrop-blur-md">
+                        ● Live Season &amp; News
+                    </span>
+                    <h2 id="news-season-title" class="text-3xl sm:text-5xl font-black uppercase italic tracking-tight leading-none drop-shadow-lg">
+                        Fortnite <span class="accent-text">Battle Royale</span>
+                    </h2>
+                    <p id="news-season-subtitle" class="text-sm text-slate-300 font-medium max-w-2xl">
+                        Lade aktuelle Season-Infos, Highlight-Bilder &amp; Patch Notes direkt aus der Live-API...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Gameplay of the Week (Coming Soon...) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 border border-cyan-400/30 relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg sm:text-xl font-black uppercase italic tracking-wide flex items-center gap-2">
+                        🎬 Gameplay <span class="accent-text">of the Week</span>
+                    </h3>
+                    <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-400/15 text-amber-300 border border-amber-400/40">
+                        Coming Soon...
+                    </span>
+                </div>
+                <div class="rounded-2xl bg-slate-950/80 border border-dashed border-slate-700/90 min-h-[160px] flex flex-col items-center justify-center p-6 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-2xl">
+                        ▶
+                    </div>
+                    <p class="text-base sm:text-lg font-black uppercase italic tracking-wider accent-text">Coming Soon...</p>
+                    <p class="text-xs text-slate-400 max-w-md">
+                        Hier erscheint bald jede Woche das beste Fortnite-Gameplay / der stärkste Clutch-Clip der Community!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live-News Feed aus der API -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="text-lg sm:text-xl font-black uppercase italic tracking-wide flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full accent-bg inline-block"></span>
+                        Live-News &amp; Updates
+                    </h3>
+                    <button onclick="loadFortniteNews(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">
+                        ↻ Aktualisieren
+                    </button>
+                </div>
+                <div id="news-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-2xl p-6 text-sm text-slate-400 col-span-full text-center">
+                        Lade aktuelle Fortnite News &amp; Patch Notes...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patch Notes Sektion (eigenständig pflegbar + offizieller Epic-Link) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black uppercase italic tracking-wide flex items-center gap-2">
+                            📋 Aktuelle <span class="accent-text">Patch Notes</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Kompakte Übersicht zu Waffen, Map &amp; Bugfixes (jederzeit in <code class="text-cyan-300">index.html</code> anpassbar)</p>
+                    </div>
+                    <a href="https://www.fortnite.com/news?lang=de" target="_blank" rel="noopener noreferrer"
+                       class="accent-bg text-slate-950 font-black uppercase tracking-wider px-4 py-2 rounded-xl text-xs hover:opacity-90 transition inline-flex items-center justify-center gap-1.5 shrink-0">
+                        Offizielle Patch Notes (Epic) ↗
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Kategorie 1: Waffen & Balance -->
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 space-y-2.5">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                            🔫 Waffen &amp; Balance
+                        </h4>
+                        <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                            <li class="flex gap-2"><span class="text-cyan-400 font-bold">•</span> Aktuelle Waffen-Anpassungen &amp; Damage-Changes findest du hier eingetragen.</li>
+                            <li class="flex gap-2"><span class="text-cyan-400 font-bold">•</span> Beutepool-Rotationen (Vaulted / Unvaulted Items) für Ranked &amp; Public.</li>
+                            <li class="flex gap-2"><span class="text-cyan-400 font-bold">•</span> Nachladezeiten &amp; Rückstoß-Tweaks laut letztem Hotfix.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kategorie 2: Map & Gameplay -->
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 space-y-2.5">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            🗺️ Map &amp; Gameplay
+                        </h4>
+                        <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                            <li class="flex gap-2"><span class="text-amber-400 font-bold">•</span> Neue POIs, Live-Events und Änderungen an der Battle-Royale-Insel.</li>
+                            <li class="flex gap-2"><span class="text-amber-400 font-bold">•</span> Anpassungen bei Mobilitäts-Items, Fahrzeugen &amp; Sturm-Geschwindigkeit.</li>
+                            <li class="flex gap-2"><span class="text-amber-400 font-bold">•</span> Turnier- und Arena/Ranked-Regeländerungen.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kategorie 3: Bugfixes -->
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 space-y-2.5">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            🛠️ Bugfixes &amp; Performance
+                        </h4>
+                        <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                            <li class="flex gap-2"><span class="text-emerald-400 font-bold">•</span> FPS- und Stabilitätsverbesserungen für PC, Konsole &amp; Mobile.</li>
+                            <li class="flex gap-2"><span class="text-emerald-400 font-bold">•</span> Behobene Grafik- und Sound-Glitches im Battle-Royale-Modus.</li>
+                            <li class="flex gap-2"><span class="text-emerald-400 font-bold">•</span> UI- und Matchmaking-Optimierungen.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: STATS -->
+        <section id="view-stats" class="hidden space-y-6">
+            <!-- Search Bar -->
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+                <input id="player-search-input" type="text" value="Ninja" placeholder="Epic-Name eingeben..."
+                    class="flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-cyan-400 font-medium">
+                <button onclick="fetchPlayerStats()" class="accent-bg text-slate-950 font-black uppercase tracking-wider px-6 py-2.5 rounded-xl text-sm hover:opacity-90 transition">
+                    Suchen
+                </button>
+            </div>
+
+            <!-- Player Card -->
+            <div id="stats-card" class="glass-card rounded-3xl p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row items-center gap-5">
+                    <button onclick="openSkinModal()" class="relative group w-24 h-24 rounded-2xl overflow-hidden border-2 border-slate-700 hover:border-cyan-400 transition shrink-0 shadow-lg">
+                        <img id="profile-skin-img" src="https://fortnite-api.com/images/cosmetics/br/cid_028_athena_commando_f/icon.png"
+                             onerror="this.src='https://placehold.co/150x150/1e293b/00f0ff?text=Skin'"
+                             alt="Skin" class="w-full h-full object-cover">
+                        <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[10px] font-bold uppercase tracking-wider py-0.5 text-center">Ändern</span>
+                    </button>
+
+                    <div class="text-center sm:text-left flex-1 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                            <h2 id="stat-name" class="text-3xl font-black tracking-tight uppercase italic">Ninja</h2>
+                            <span id="stat-tier-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">TIER: ELITE (EST)</span>
+                        </div>
+                        <p id="stat-level" class="text-xs text-slate-400 font-medium">Battle-Pass Level: —</p>
+                    </div>
+                </div>
+
+                <!-- Zeitraum & Modus-Umschalter -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectStatsMode('overall')" id="mode-overall" class="mode-btn active px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-slate-700 bg-slate-950/70 text-slate-300 transition hover:bg-slate-800">Gesamt</button>
+                        <button onclick="selectStatsMode('solo')" id="mode-solo" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-slate-700 bg-slate-950/70 text-slate-300 transition hover:bg-slate-800">Solo</button>
+                        <button onclick="selectStatsMode('duo')" id="mode-duo" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-slate-700 bg-slate-950/70 text-slate-300 transition hover:bg-slate-800">Duo</button>
+                        <button onclick="selectStatsMode('trio')" id="mode-trio" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-slate-700 bg-slate-950/70 text-slate-300 transition hover:bg-slate-800">Trio</button>
+                        <button onclick="selectStatsMode('squad')" id="mode-squad" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-slate-700 bg-slate-950/70 text-slate-300 transition hover:bg-slate-800">Squad</button>
+                    </div>
+
+                    <div class="flex gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+                        <button onclick="selectTimeWindow('lifetime')" id="time-lifetime" class="time-btn active px-3 py-1 rounded-lg text-xs uppercase tracking-wider font-bold text-slate-300 transition hover:bg-slate-800">Alle Zeit</button>
+                        <button onclick="selectTimeWindow('season')" id="time-season" class="time-btn px-3 py-1 rounded-lg text-xs uppercase tracking-wider font-bold text-slate-300 transition hover:bg-slate-800">Aktuelle Season</button>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+                    <div class="wins-card rounded-2xl p-4 border border-amber-400/40 relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-amber-300 uppercase font-black tracking-wider">Siege</p>
+                            <span class="crown-icon text-xl" title="Kronen-Siege">👑</span>
+                        </div>
+                        <p id="stat-wins" class="text-2xl font-black mt-1.5 text-amber-300">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Top 3</p>
+                            <span class="text-xl" title="Top 3 Platzierungen">🥉</span>
+                        </div>
+                        <p id="stat-top3" class="text-2xl font-black mt-1.5 text-amber-200">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-cyan-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">K/D</p>
+                            <span class="crosshair-icon text-lg text-cyan-400" title="K/D Ratio">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                    <circle cx="12" cy="12" r="7"/>
+                                    <line x1="12" y1="2" x2="12" y2="6"/>
+                                    <line x1="12" y1="18" x2="12" y2="22"/>
+                                    <line x1="2" y1="12" x2="6" y2="12"/>
+                                    <line x1="18" y1="12" x2="22" y2="12"/>
+                                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <p id="stat-kd" class="text-2xl font-black mt-1.5">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-rose-500/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Kills</p>
+                            <span class="skull-icon text-xl" title="Eliminierungen">💀</span>
+                        </div>
+                        <p id="stat-kills" class="text-2xl font-black mt-1.5">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-emerald-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Winrate</p>
+                            <span class="trophy-icon text-xl" title="Winrate">🏆</span>
+                        </div>
+                        <p id="stat-winrate" class="text-2xl font-black mt-1.5">—</p>
+                    </div>
+                </div>
+
+                <!-- Platzierungen Grid: Top 3 / Top 5 / Top 10 / Top 25 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Top 3</p>
+                            <span class="text-lg">🥉</span>
+                        </div>
+                        <p id="stat-top3-card" class="text-2xl font-black mt-1 text-amber-200">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-cyan-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Top 5</p>
+                            <span class="text-lg">🏅</span>
+                        </div>
+                        <p id="stat-top5" class="text-2xl font-black mt-1 text-cyan-200">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-emerald-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Top 10</p>
+                            <span class="text-lg">🔟</span>
+                        </div>
+                        <p id="stat-top10" class="text-2xl font-black mt-1 text-emerald-200">—</p>
+                    </div>
+                    <div class="bg-slate-950/75 rounded-2xl p-4 border border-slate-800 hover:border-purple-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Top 25</p>
+                            <span class="text-lg">🎯</span>
+                        </div>
+                        <p id="stat-top25" class="text-2xl font-black mt-1 text-purple-200">—</p>
+                    </div>
+                </div>
+
+                <!-- Favoriten-Loadout (persönlich wählbar & gespeichert) -->
+                <div class="pt-2 border-t border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            🎒 Favoriten-Loadout <span class="text-[10px] font-bold text-slate-500 normal-case">(Klicken zum Ändern)</span>
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3.5">
+                        <button onclick="openLoadoutModal('outfit')" class="bg-slate-950/75 hover:bg-slate-900 rounded-2xl p-3 border border-slate-800 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 text-center">
+                            <div class="w-16 h-16 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center overflow-hidden p-1">
+                                <img id="loadout-outfit-img" src="https://fortnite-api.com/images/cosmetics/br/cid_028_athena_commando_f/icon.png"
+                                     onerror="this.src='https://placehold.co/100x100/0f172a/00f0ff?text=Skin'"
+                                     alt="Lieblings-Skin" class="w-full h-full object-contain">
+                            </div>
+                            <div class="w-full">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Skin</p>
+                                <p id="loadout-outfit-name" class="text-xs font-black truncate text-cyan-300">Wählen...</p>
+                            </div>
+                        </button>
+
+                        <button onclick="openLoadoutModal('pickaxe')" class="bg-slate-950/75 hover:bg-slate-900 rounded-2xl p-3 border border-slate-800 hover:border-amber-400/50 transition flex flex-col items-center gap-2 text-center">
+                            <div class="w-16 h-16 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center overflow-hidden p-1">
+                                <img id="loadout-pickaxe-img" src="https://placehold.co/100x100/0f172a/fbbf24?text=%E2%9B%8F"
+                                     alt="Lieblings-Spitzhacke" class="w-full h-full object-contain">
+                            </div>
+                            <div class="w-full">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Spitzhacke</p>
+                                <p id="loadout-pickaxe-name" class="text-xs font-black truncate text-amber-300">Wählen...</p>
+                            </div>
+                        </button>
+
+                        <button onclick="openLoadoutModal('emote')" class="bg-slate-950/75 hover:bg-slate-900 rounded-2xl p-3 border border-slate-800 hover:border-emerald-400/50 transition flex flex-col items-center gap-2 text-center">
+                            <div class="w-16 h-16 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center overflow-hidden p-1">
+                                <img id="loadout-emote-img" src="https://placehold.co/100x100/0f172a/00ff9d?text=%F0%9F%95%BA"
+                                     alt="Lieblings-Emote" class="w-full h-full object-contain">
+                            </div>
+                            <div class="w-full">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Emote</p>
+                                <p id="loadout-emote-name" class="text-xs font-black truncate text-emerald-300">Wählen...</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: THEME SELECTOR -->
+    <div id="theme-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black uppercase italic tracking-wide">App-Design wählen</h3>
+                <button onclick="closeThemeModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-400">Komplett kostenlos & ohne Anmeldung. Deine Wahl wird direkt gespeichert.</p>
+            <div class="grid grid-cols-5 gap-2.5">
+                <button onclick="selectTheme('blue')" class="h-12 rounded-xl bg-cyan-400 border-2 border-white/25 hover:scale-105 transition" title="Esports Cyan"></button>
+                <button onclick="selectTheme('gold')" class="h-12 rounded-xl bg-amber-400 border-2 border-white/25 hover:scale-105 transition" title="Royal Gold"></button>
+                <button onclick="selectTheme('green')" class="h-12 rounded-xl bg-emerald-400 border-2 border-white/25 hover:scale-105 transition" title="Toxic Green"></button>
+                <button onclick="selectTheme('red')" class="h-12 rounded-xl bg-rose-500 border-2 border-white/25 hover:scale-105 transition" title="Crimson Fire"></button>
+                <button onclick="selectTheme('purple')" class="h-12 rounded-xl bg-purple-400 border-2 border-white/25 hover:scale-105 transition" title="Void Purple"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SKIN SELECTOR -->
+    <div id="skin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black uppercase italic tracking-wide">Skin auswählen</h3>
+                <button onclick="closeSkinModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <input id="skin-search-input" type="text" oninput="filterSkins()" placeholder="Alle Fortnite-Skins durchsuchen (z. B. Midas, Aura, Travis)..."
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-sm outline-none focus:border-cyan-400">
+            <div id="skins-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-3 overflow-y-auto pr-1 flex-1"></div>
+            <button id="load-more-skins-btn" onclick="loadMoreSkins()" class="hidden w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold uppercase tracking-wider">Mehr Skins laden</button>
+        </div>
+    </div>
+
+    <!-- MODAL: FAVORITEN-LOADOUT SELECTOR -->
+    <div id="loadout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 id="loadout-modal-title" class="text-lg font-black uppercase italic tracking-wide">Item auswählen</h3>
+                <button onclick="closeLoadoutModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <input id="loadout-search-input" type="text" oninput="filterLoadoutItems()" placeholder="Fortnite-Items durchsuchen..."
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-sm outline-none focus:border-cyan-400">
+            <div id="loadout-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-3 overflow-y-auto pr-1 flex-1"></div>
+            <button id="load-more-loadout-btn" onclick="loadMoreLoadoutItems()" class="hidden w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold uppercase tracking-wider">Mehr Items laden</button>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = '9693f2e3-cb1d-4bbd-b869-469b3ba855ff';
+        let lastPlayerData = null;
+        let currentStatsMode = 'overall';
+        let currentTimeWindow = 'lifetime';
+        let newsLoaded = false;
+
+        // ---------- NAVIGATION ----------
+        function switchMainView(view) {
+            ['news', 'stats', 'duel', 'map'].forEach(v => {
+                document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+                document.getElementById('nav-' + v).classList.toggle('active', v === view);
+            });
+            if (view === 'map') loadBattleRoyaleMap();
+            if (view === 'news') loadFortniteNews(false);
+        }
+
+        // ---------- NEWS & PATCH NOTES (STARTSEITE) ----------
+        async function loadFortniteNews(force = false) {
+            if (newsLoaded && !force) return;
+            const listEl = document.getElementById('news-list');
+            const titleEl = document.getElementById('news-season-title');
+            const subEl = document.getElementById('news-season-subtitle');
+            const heroImg = document.getElementById('news-hero-img');
+
+            try {
+                const res = await fetch('https://fortnite-api.com/v2/news/br?language=de');
+                const json = await res.json();
+                if (json.status === 200 && json.data) {
+                    const motds = json.data.motds || [];
+                    if (json.data.image) {
+                        heroImg.src = json.data.image;
+                    } else if (motds[0]?.image) {
+                        heroImg.src = motds[0].image;
+                    }
+
+                    if (motds.length > 0) {
+                        titleEl.innerHTML = `${motds[0].title || 'Fortnite Battle Royale'}`;
+                        subEl.textContent = motds[0].body || 'Aktuelle Updates, Events und Patch Notes aus Fortnite Battle Royale.';
+                    }
+
+                    const cards = motds.map(item => `
+                        <article class="glass-card rounded-2xl overflow-hidden flex flex-col border border-slate-800 hover:border-cyan-400/50 transition">
+                            ${item.tileImage || item.image ? `
+                                <div class="h-44 w-full overflow-hidden bg-slate-950 relative">
+                                    <img src="${item.tileImage || item.image}" loading="lazy" alt="${item.title || 'Update'}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                                    ${item.tabTitle ? `<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-black/75 border border-cyan-400/40 text-cyan-300 backdrop-blur-sm">${item.tabTitle}</span>` : ''}
+                                </div>
+                            ` : ''}
+                            <div class="p-4 space-y-1.5 flex-1 flex flex-col">
+                                <h4 class="font-black text-base uppercase italic tracking-wide accent-text">${item.title || 'Update'}</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed flex-1">${item.body || 'Keine Beschreibung verfügbar.'}</p>
+                            </div>
+                        </article>
+                    `).join('');
+
+                    listEl.innerHTML = cards || '<p class="col-span-full text-center text-sm text-slate-400 py-6">Derzeit keine Live-News verfügbar.</p>';
+                    newsLoaded = true;
+                }
+            } catch (e) {
+                listEl.innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-sm text-rose-400 col-span-full">Fehler beim Laden der Live-News. Bitte versuche es erneut.</div>';
+            }
+        }
+
+        // ---------- TIME WINDOW (ALLE ZEIT / AKTUELLE SEASON) ----------
+        function selectTimeWindow(tw) {
+            currentTimeWindow = tw;
+            document.getElementById('time-lifetime').classList.toggle('active', tw === 'lifetime');
+            document.getElementById('time-season').classList.toggle('active', tw === 'season');
+            fetchPlayerStats();
+        }
+
+        // ---------- MODE SWITCHER (GESAMT, SOLO, DUO, TRIO, SQUAD) ----------
+        function selectStatsMode(mode) {
+            currentStatsMode = mode;
+            ['overall', 'solo', 'duo', 'trio', 'squad'].forEach(m => {
+                document.getElementById('mode-' + m).classList.toggle('active', m === mode);
+            });
+            renderPlayerStats();
+        }
+
+        function renderPlayerStats() {
+            if (!lastPlayerData) return;
+            const modeStats = lastPlayerData.stats?.all?.[currentStatsMode];
+            if (!modeStats) {
+                document.getElementById('stat-wins').textContent = '0';
+                document.getElementById('stat-top3').textContent = '0';
+                document.getElementById('stat-top3-card').textContent = '0';
+                document.getElementById('stat-top5').textContent = '0';
+                document.getElementById('stat-top10').textContent = '0';
+                document.getElementById('stat-top25').textContent = '0';
+                document.getElementById('stat-kd').textContent = '0.00';
+                document.getElementById('stat-kills').textContent = '0';
+                document.getElementById('stat-winrate').textContent = '0.0%';
+                document.getElementById('stat-tier-badge').textContent = `TIER: N/A (EST)`;
+                return;
+            }
+            document.getElementById('stat-wins').textContent = (modeStats.wins ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-top3').textContent = (modeStats.top3 ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-top3-card').textContent = (modeStats.top3 ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-top5').textContent = (modeStats.top5 ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-top10').textContent = (modeStats.top10 ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-top25').textContent = (modeStats.top25 ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-kd').textContent = (modeStats.kd ?? 0).toFixed(2);
+            document.getElementById('stat-kills').textContent = (modeStats.kills ?? 0).toLocaleString('de-DE');
+            document.getElementById('stat-winrate').textContent = (modeStats.winRate ?? 0).toFixed(1) + '%';
+
+            const kd = modeStats.kd ?? 0;
+            const tier = kd >= 4 ? 'UNREAL' : kd >= 2.5 ? 'ELITE' : kd >= 1.5 ? 'DIAMOND' : 'GOLD';
+            document.getElementById('stat-tier-badge').textContent = `TIER: ${tier} (EST)`;
+        }
+
+        // ---------- PLAYER STATS ----------
+        async function fetchPlayerStats() {
+            const name = document.getElementById('player-search-input').value.trim();
+            if (!name) return;
+
+            const statusEl = document.getElementById('api-status-text');
+            statusEl.textContent = currentTimeWindow === 'season' ? '● Lade Season-Stats...' : '● Lade Stats...';
+            statusEl.className = 'text-[11px] text-amber-400 font-semibold tracking-wide';
+
+            try {
+                const data = await fetchSinglePlayer(name, currentTimeWindow);
+                if (!data) {
+                    statusEl.textContent = '● Spieler nicht gefunden / privat';
+                    statusEl.className = 'text-[11px] text-rose-400 font-semibold tracking-wide';
+                    return;
+                }
+                lastPlayerData = data;
+                document.getElementById('stat-name').textContent = data.account.name;
+                document.getElementById('stat-level').textContent = `Battle-Pass Level: ${data.battlePass?.level ?? '—'}`;
+                renderPlayerStats();
+
+                statusEl.textContent = currentTimeWindow === 'season' ? '● Live-API (Aktuelle Season)' : '● Live-API verbunden';
+                statusEl.className = 'text-[11px] text-emerald-400 font-semibold tracking-wide';
+            } catch (e) {
+                statusEl.textContent = '● Verbindungsfehler';
+                statusEl.className = 'text-[11px] text-rose-400 font-semibold tracking-wide';
+            }
+        }
+
+        // ---------- BATTLE ROYALE MAP ----------
+        let brMapData = null;
+
+        async function loadBattleRoyaleMap() {
+            if (brMapData) return;
+            try {
+                const res = await fetch('https://fortnite-api.com/v1/map');
+                const json = await res.json();
+                if (json.status === 200 && json.data?.images) {
+                    brMapData = json.data.images;
+                    toggleMapPois(true);
+                }
+            } catch (e) {
+                console.warn('BR-Map konnte nicht geladen werden.');
+            }
+        }
+
+        function toggleMapPois(withPois) {
+            const img = document.getElementById('br-map-img');
+            if (brMapData) {
+                img.src = withPois ? brMapData.pois : brMapData.blank;
+            } else {
+                img.src = withPois ? 'https://fortnite-api.com/images/map.png' : 'https://fortnite-api.com/images/map_blank.png';
+            }
+            document.getElementById('map-btn-poi').className = withPois
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-cyan-400 text-slate-950'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-slate-900 text-slate-300 border border-slate-700';
+            document.getElementById('map-btn-clean').className = !withPois
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-cyan-400 text-slate-950'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-slate-900 text-slate-300 border border-slate-700';
+        }
+
+        // ---------- DUELL VERGLEICH ----------
+        async function fetchSinglePlayer(name, timeWindow = 'lifetime') {
+            const url = `https://fortnite-api.com/v2/stats/br/v2?name=${encodeURIComponent(name)}&timeWindow=${timeWindow}`;
+            const res = await fetch(url, {
+                headers: { 'Authorization': API_KEY }
+            });
+            const json = await res.json();
+            if (json.status === 200 && json.data) return json.data;
+            return null;
+        }
+
+        async function runDuel() {
+            const n1 = document.getElementById('duel-p1-input').value.trim();
+            const n2 = document.getElementById('duel-p2-input').value.trim();
+            const box = document.getElementById('duel-result');
+            if (!n1 || !n2) return;
+
+            box.innerHTML = '<p class="text-slate-400">Lade Live-Daten für das Duell...</p>';
+            try {
+                const [p1, p2] = await Promise.all([fetchSinglePlayer(n1, 'lifetime'), fetchSinglePlayer(n2, 'lifetime')]);
+                if (!p1 || !p2) {
+                    box.innerHTML = '<p class="text-rose-400 font-semibold">Mindestens ein Spieler wurde nicht gefunden oder hat private Stats.</p>';
+                    return;
+                }
+                const s1 = p1.stats.all.overall;
+                const s2 = p2.stats.all.overall;
+                const rows = [
+                    { label: '👑 Siege', v1: s1.wins, v2: s2.wins, fmt: v => v.toLocaleString('de-DE') },
+                    { label: 'K/D', v1: s1.kd, v2: s2.kd, fmt: v => v.toFixed(2) },
+                    { label: 'Kills', v1: s1.kills, v2: s2.kills, fmt: v => v.toLocaleString('de-DE') },
+                    { label: 'Winrate', v1: s1.winRate, v2: s2.winRate, fmt: v => v.toFixed(1) + '%' }
+                ];
+                const rowsHtml = rows.map(r => {
+                    const c1 = r.v1 > r.v2 ? 'text-emerald-400 font-black' : 'text-slate-300';
+                    const c2 = r.v2 > r.v1 ? 'text-emerald-400 font-black' : 'text-slate-300';
+                    return `<div class="grid grid-cols-3 items-center py-3 border-b border-slate-800/80 last:border-0 text-sm">
+                        <div class="${c1}">${r.fmt(r.v1)}</div>
+                        <div class="text-xs text-slate-400 uppercase font-bold tracking-wider">${r.label}</div>
+                        <div class="${c2}">${r.fmt(r.v2)}</div>
+                    </div>`;
+                }).join('');
+
+                box.innerHTML = `
+                    <div class="grid grid-cols-3 items-center pb-4 border-b border-slate-700">
+                        <div class="font-black text-base uppercase italic accent-text truncate">${p1.account.name}</div>
+                        <div class="text-xs font-black text-slate-500">VS</div>
+                        <div class="font-black text-base uppercase italic accent-text truncate">${p2.account.name}</div>
+                    </div>
+                    ${rowsHtml}
+                `;
+            } catch (e) {
+                box.innerHTML = '<p class="text-rose-400 font-semibold">Fehler beim Laden des Duells.</p>';
+            }
+        }
+
+        // ---------- THEME SELECTOR (OHNE LOGIN) ----------
+        function applyTheme(theme) {
+            document.body.className = `theme-${theme || 'blue'} min-h-screen flex flex-col`;
+        }
+        function openThemeModal() { document.getElementById('theme-modal').classList.remove('hidden'); }
+        function closeThemeModal() { document.getElementById('theme-modal').classList.add('hidden'); }
+        function selectTheme(theme) {
+            localStorage.setItem('fn_theme', theme);
+            applyTheme(theme);
+            closeThemeModal();
+        }
+
+        // ---------- SKINS (ALL LIVE) ----------
+        let allSkins = [];
+        let filteredSkins = [];
+        let skinsShown = 60;
+
+        async function openSkinModal() {
+            document.getElementById('skin-modal').classList.remove('hidden');
+            if (allSkins.length === 0) {
+                document.getElementById('skins-grid').innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-6">Lade alle Fortnite-Skins...</p>';
+                try {
+                    const res = await fetch('https://fortnite-api.com/v2/cosmetics/br/search/all?type=outfit');
+                    const json = await res.json();
+                    if (json.status === 200) {
+                        allSkins = json.data.filter(i => i.images?.smallIcon || i.images?.icon);
+                        filteredSkins = allSkins;
+                        renderSkins();
+                    }
+                } catch (e) {
+                    document.getElementById('skins-grid').innerHTML = '<p class="col-span-full text-center text-xs text-rose-400 py-6">Fehler beim Laden der Skins.</p>';
+                }
+            }
+        }
+
+        function closeSkinModal() { document.getElementById('skin-modal').classList.add('hidden'); }
+
+        function filterSkins() {
+            const q = document.getElementById('skin-search-input').value.toLowerCase();
+            filteredSkins = allSkins.filter(s => s.name.toLowerCase().includes(q));
+            skinsShown = 60;
+            renderSkins();
+        }
+
+        function loadMoreSkins() { skinsShown += 60; renderSkins(); }
+
+        function renderSkins() {
+            const list = filteredSkins.slice(0, skinsShown);
+            document.getElementById('skins-grid').innerHTML = list.map(s => {
+                const img = s.images.smallIcon || s.images.icon;
+                return `<button onclick="selectSkin('${img}')" class="bg-slate-950 hover:bg-slate-900 border border-slate-700 hover:border-cyan-400/50 rounded-xl p-2 flex flex-col items-center gap-1 transition">
+                    <img src="${img}" loading="lazy" class="w-14 h-14 object-contain">
+                    <span class="text-[10px] text-center truncate w-full font-semibold">${s.name}</span>
+                </button>`;
+            }).join('');
+            document.getElementById('load-more-skins-btn').classList.toggle('hidden', filteredSkins.length <= skinsShown);
+        }
+
+        function selectSkin(imgUrl) {
+            document.getElementById('profile-skin-img').src = imgUrl;
+            localStorage.setItem('fn_skin_global', imgUrl);
+            closeSkinModal();
+        }
+
+        // ---------- FAVORITEN-LOADOUT (SKIN / SPITZHACKE / EMOTE) ----------
+        const loadoutCache = { outfit: [], pickaxe: [], emote: [] };
+        const loadoutLabels = {
+            outfit: 'Lieblings-Skin wählen',
+            pickaxe: 'Lieblings-Spitzhacke wählen',
+            emote: 'Lieblings-Emote wählen'
+        };
+        let activeLoadoutType = 'outfit';
+        let filteredLoadoutItems = [];
+        let loadoutShown = 60;
+
+        async function openLoadoutModal(type) {
+            activeLoadoutType = type;
+            document.getElementById('loadout-modal-title').textContent = loadoutLabels[type] || 'Item auswählen';
+            document.getElementById('loadout-search-input').value = '';
+            document.getElementById('loadout-modal').classList.remove('hidden');
+
+            if (loadoutCache[type].length === 0) {
+                document.getElementById('loadout-grid').innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-6">Lade Items aus der Fortnite-API...</p>';
+                try {
+                    const res = await fetch(`https://fortnite-api.com/v2/cosmetics/br/search/all?type=${type}&language=de`);
+                    const json = await res.json();
+                    if (json.status === 200) {
+                        loadoutCache[type] = json.data.filter(i => i.images?.smallIcon || i.images?.icon);
+                    }
+                } catch (e) {
+                    document.getElementById('loadout-grid').innerHTML = '<p class="col-span-full text-center text-xs text-rose-400 py-6">Fehler beim Laden der Items.</p>';
+                    return;
+                }
+            }
+            filteredLoadoutItems = loadoutCache[type];
+            loadoutShown = 60;
+            renderLoadoutItems();
+        }
+
+        function closeLoadoutModal() {
+            document.getElementById('loadout-modal').classList.add('hidden');
+        }
+
+        function filterLoadoutItems() {
+            const q = document.getElementById('loadout-search-input').value.toLowerCase();
+            filteredLoadoutItems = loadoutCache[activeLoadoutType].filter(item => (item.name || '').toLowerCase().includes(q));
+            loadoutShown = 60;
+            renderLoadoutItems();
+        }
+
+        function loadMoreLoadoutItems() {
+            loadoutShown += 60;
+            renderLoadoutItems();
+        }
+
+        function renderLoadoutItems() {
+            const list = filteredLoadoutItems.slice(0, loadoutShown);
+            document.getElementById('loadout-grid').innerHTML = list.map(item => {
+                const img = item.images.smallIcon || item.images.icon;
+                const safeName = (item.name || '').replace(/'/g, "\\'");
+                return `<button onclick="selectLoadoutItem('${activeLoadoutType}', '${safeName}', '${img}')" class="bg-slate-950 hover:bg-slate-900 border border-slate-700 hover:border-cyan-400/50 rounded-xl p-2 flex flex-col items-center gap-1 transition">
+                    <img src="${img}" loading="lazy" class="w-14 h-14 object-contain">
+                    <span class="text-[10px] text-center truncate w-full font-semibold">${item.name}</span>
+                </button>`;
+            }).join('');
+            document.getElementById('load-more-loadout-btn').classList.toggle('hidden', filteredLoadoutItems.length <= loadoutShown);
+        }
+
+        function selectLoadoutItem(type, name, imgUrl) {
+            document.getElementById(`loadout-${type}-img`).src = imgUrl;
+            document.getElementById(`loadout-${type}-name`).textContent = name;
+            localStorage.setItem(`fn_loadout_${type}`, JSON.stringify({ name, imgUrl }));
+            closeLoadoutModal();
+        }
+
+        function restoreLoadout() {
+            ['outfit', 'pickaxe', 'emote'].forEach(type => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(`fn_loadout_${type}`));
+                    if (saved?.imgUrl && saved?.name) {
+                        document.getElementById(`loadout-${type}-img`).src = saved.imgUrl;
+                        document.getElementById(`loadout-${type}-name`).textContent = saved.name;
+                    }
+                } catch (e) {}
+            });
+        }
+
+        // ---------- INIT ----------
+        window.onload = function () {
+            applyTheme(localStorage.getItem('fn_theme') || 'blue');
+            const savedSkin = localStorage.getItem('fn_skin_global');
+            if (savedSkin) document.getElementById('profile-skin-img').src = savedSkin;
+            restoreLoadout();
+            loadFortniteNews(false);
+            fetchPlayerStats();
+        };
+    </script>
+</body>
+</html>
